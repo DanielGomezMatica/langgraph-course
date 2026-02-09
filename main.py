@@ -25,6 +25,8 @@ def generation_node(state: MessageGraph):
 
 def reflection_node(state: MessageGraph):
     res = reflect_chain.invoke({"messages": state["messages"]})
+
+    # Si res es una lista, tomar el último elemento
     if isinstance(res, list):
         if res and hasattr(res[-1], 'content'):
             content = res[-1].content
@@ -32,6 +34,15 @@ def reflection_node(state: MessageGraph):
             return {}
     else:
         content = res.content
+
+    # content puede ser una lista de bloques, así que la convertimos a string
+    if isinstance(content, list):
+        # Extraer el texto de cada bloque que tenga key "text"
+        content = " ".join(
+            block["text"] if isinstance(block, dict) and "text" in block else str(block)
+            for block in content
+        )
+
     if content.strip():
         return {"messages": [HumanMessage(content=content)]}
     else:
